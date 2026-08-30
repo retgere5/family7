@@ -19,6 +19,7 @@ import { subscribeLive } from '../lib/live'
 import { getLastPosition, subscribeSelfPosition, useLocationTracking } from '../lib/location'
 import { memberColor, pausedColor, type MemberColor } from '../lib/memberColors'
 import { MAP_STYLE_URL } from '../lib/mapStyle'
+import { registerForPush } from '../lib/notifications'
 import { useSelfPresence } from '../lib/presence'
 import { colors, fonts, gradients, radii } from '../lib/theme'
 
@@ -50,6 +51,10 @@ export default function Home() {
   const [selfPoint, setSelfPoint] = useState(getLastPosition())
 
   useEffect(() => subscribeSelfPosition(setSelfPoint), [])
+
+  useEffect(() => {
+    void registerForPush()
+  }, [])
 
   const circle = data?.circle ?? null
   const members = useMemo(() => circle?.members ?? [], [circle])

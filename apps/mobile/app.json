@@ -2,7 +2,7 @@
   "expo": {
     "name": "family7",
     "slug": "family7",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "family7",
@@ -42,6 +42,13 @@
         }
       ],
       "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#4C8DFF"
+        }
+      ],
       "@maplibre/maplibre-react-native",
       [
         "expo-build-properties",

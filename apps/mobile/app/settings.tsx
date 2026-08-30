@@ -178,7 +178,7 @@ export default function Settings() {
       >
         <Text style={styles.signOutText}>Sign out</Text>
       </Pressable>
-      <Text style={styles.version}>family7 · v0.2</Text>
+      <Text style={styles.version}>family7 · v0.3</Text>
     </ScrollView>
   )
 }

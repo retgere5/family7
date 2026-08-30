@@ -1,6 +1,7 @@
 import type {
   AuthResponse,
   Circle,
+  DevicePlatform,
   GroceryItem,
   LocationPoint,
   MemberEvent,
@@ -125,6 +126,20 @@ export function apiWsUrl() {
 
 export function getMyCircle() {
   return request<{ circle: Circle | null }>('/circles/mine')
+}
+
+export function registerDevice(pushToken: string, platform: DevicePlatform) {
+  return request<{ ok: boolean }>('/devices', {
+    method: 'POST',
+    body: JSON.stringify({ pushToken, platform }),
+  })
+}
+
+export function removeDevice(pushToken: string) {
+  return request<{ ok: boolean }>('/devices', {
+    method: 'DELETE',
+    body: JSON.stringify({ pushToken }),
+  })
 }
 
 export function postLocations(points: LocationPoint[]) {
