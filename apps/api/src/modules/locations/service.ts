@@ -1,6 +1,7 @@
 import type { LocationPoint, PlaceRef } from '@family7/shared'
 import { db } from '../../db'
 import { findContainingPlace } from '../../lib/geo'
+import { pushToCircle } from '../../lib/push'
 import { broadcast } from '../live/registry'
 
 type LocationRow = {
@@ -67,12 +68,15 @@ export async function ingestLocations(
 ): Promise<IngestResult> {
   const user = await db.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { sharingPaused: true },
+    select: { name: true, sharingPaused: true },
   })
   if (user.sharingPaused) return EMPTY_RESULT
   const existing = await db.locationLatest.findUnique({
     where: { userId },
-    select: { recordedAt: true, place: { select: { id: true, name: true, icon: true } } },
+    select: {
+      recordedAt: true,
+      place: { select: { id: true, name: true, icon: true, notify: true } },
+    },
   })
   const lastSeenAt = existing?.recordedAt.getTime() ?? 0
   const sorted = [...points]
@@ -84,9 +88,12 @@ export async function ingestLocations(
   const circleId = await getCircleIdFor(userId)
   let place: PlaceRef | null = null
   let previousPlace: PlaceRef | null = null
+  let arriveNotify = false
   if (circleId) {
     const places = await db.place.findMany({ where: { circleId } })
-    place = toPlaceRef(findContainingPlace(places, latest.lat, latest.lng))
+    const containing = findContainingPlace(places, latest.lat, latest.lng)
+    place = toPlaceRef(containing)
+    arriveNotify = containing?.notify ?? false
     previousPlace = toPlaceRef(existing?.place ?? null)
   }
 
@@ -123,6 +130,20 @@ export async function ingestLocations(
       })
     }
     if (events.length > 0) await db.placeEvent.createMany({ data: events })
+    if (previousPlace && existing?.place?.notify) {
+      void pushToCircle(circleId, userId, {
+        title: user.name,
+        body: `Left ${previousPlace.icon} ${previousPlace.name}`,
+        data: { type: 'place', userId },
+      })
+    }
+    if (place && arriveNotify) {
+      void pushToCircle(circleId, userId, {
+        title: user.name,
+        body: `Arrived at ${place.icon} ${place.name}`,
+        data: { type: 'place', userId },
+      })
+    }
   }
 
   return {

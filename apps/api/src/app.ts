@@ -3,6 +3,7 @@ import fastify from 'fastify'
 import { ZodError } from 'zod'
 import authRoutes from './modules/auth/routes'
 import circleRoutes from './modules/circles/routes'
+import deviceRoutes from './modules/devices/routes'
 import groceryRoutes from './modules/groceries/routes'
 import liveRoutes from './modules/live/routes'
 import locationRoutes from './modules/locations/routes'
@@ -29,6 +30,7 @@ export function buildApp() {
   app.register(authPlugin)
   app.register(authRoutes)
   app.register(circleRoutes)
+  app.register(deviceRoutes)
   app.register(locationRoutes)
   app.register(presenceRoutes)
   app.register(pingRoutes)

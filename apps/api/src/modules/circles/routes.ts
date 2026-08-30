@@ -1,6 +1,7 @@
 import { createCircleSchema, joinCircleSchema } from '@family7/shared'
 import type { FastifyInstance } from 'fastify'
 import { db } from '../../db'
+import { pushToCircle } from '../../lib/push'
 import { broadcast } from '../live/registry'
 import { CircleError, createCircle, getMyCircle, joinCircle } from './service'
 
@@ -30,6 +31,11 @@ export default async function circleRoutes(app: FastifyInstance) {
           { type: 'circle:member_joined', userId: user.id, name: user.name },
           user.id,
         )
+        void pushToCircle(circle.id, user.id, {
+          title: circle.name,
+          body: `${user.name} joined your circle 🎉`,
+          data: { type: 'member' },
+        })
       }
       return circle
     } catch (error) {
