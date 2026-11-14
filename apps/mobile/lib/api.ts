@@ -91,6 +91,26 @@ export async function restoreSession() {
   return refreshSession()
 }
 
+export async function signUpWithPassword(name: string, email: string, password: string) {
+  const session = await request<AuthResponse>(
+    '/auth/register',
+    { method: 'POST', body: JSON.stringify({ name, email, password }) },
+    false,
+  )
+  await saveTokens(session.tokens)
+  return session
+}
+
+export async function signInWithPassword(email: string, password: string) {
+  const session = await request<AuthResponse>(
+    '/auth/login',
+    { method: 'POST', body: JSON.stringify({ email, password }) },
+    false,
+  )
+  await saveTokens(session.tokens)
+  return session
+}
+
 export async function signInWithDevLogin(email: string, name: string) {
   const session = await request<AuthResponse>('/auth/dev', {
     method: 'POST',

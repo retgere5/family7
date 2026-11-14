@@ -1,6 +1,12 @@
 import type { User } from '@family7/shared'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { restoreSession, signInWithDevLogin, signOut as apiSignOut } from './api'
+import {
+  restoreSession,
+  signInWithDevLogin,
+  signInWithPassword,
+  signOut as apiSignOut,
+  signUpWithPassword,
+} from './api'
 import { stopBackgroundUpdates } from './background-location'
 import { unregisterPush } from './notifications'
 
@@ -10,6 +16,8 @@ type AuthState =
   | { status: 'signedIn'; user: User }
 
 type AuthContextValue = AuthState & {
+  signUp: (name: string, email: string, password: string) => Promise<void>
+  signIn: (email: string, password: string) => Promise<void>
   signInDev: (email: string, name: string) => Promise<void>
   signOut: () => Promise<void>
 }
@@ -34,6 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       ...state,
+      signUp: async (name, email, password) => {
+        const session = await signUpWithPassword(name, email, password)
+        setState({ status: 'signedIn', user: session.user })
+      },
+      signIn: async (email, password) => {
+        const session = await signInWithPassword(email, password)
+        setState({ status: 'signedIn', user: session.user })
+      },
       signInDev: async (email, name) => {
         const session = await signInWithDevLogin(email, name)
         setState({ status: 'signedIn', user: session.user })

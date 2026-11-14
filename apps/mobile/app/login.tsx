@@ -100,6 +100,12 @@ export default function Login() {
           <GoogleLogo />
           <Text style={styles.googleText}>Continue with Google</Text>
         </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.emailButton, pressed && styles.dim]}
+          onPress={() => router.push('/email-auth')}
+        >
+          <Text style={styles.emailText}>Continue with email</Text>
+        </Pressable>
         <View style={styles.privacyRow}>
           <LockIcon />
           <Text style={styles.privacyText}>Your location is visible only to your circle.</Text>
@@ -222,6 +228,22 @@ const styles = StyleSheet.create({
     fontFamily: fonts.extraBold,
     fontSize: 16,
     color: '#10141F',
+  },
+  emailButton: {
+    width: '100%',
+    height: 56,
+    marginTop: 10,
+    borderRadius: 15,
+    backgroundColor: colors.elevated,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emailText: {
+    fontFamily: fonts.extraBold,
+    fontSize: 16,
+    color: colors.text,
   },
   privacyRow: {
     flexDirection: 'row',
